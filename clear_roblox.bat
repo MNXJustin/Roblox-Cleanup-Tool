@@ -2,310 +2,307 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
-title ROBLOX CLEANER - ULTIMATE v1.0
-mode con: cols=90 lines=34
-color 0B
+title ROBLOX CLEANER - ULTIMATE v1.1
+mode con: cols=100 lines=38
+color 0D
 
-set "VERSION=1.0"
+set "VERSION=1.1"
+set "CACHE=%LOCALAPPDATA%\Roblox\http"
+set "ROBLOXTEMP=%TEMP%\Roblox"
 set "FOUND=0"
-set "SPIN=|/-\"
 
-for /f %%A in ('copy /Z "%~f0" nul') do set "CR=%%A"
+for /f "delims=" %%A in ('copy /Z "%~f0" nul') do set "CR=%%A"
 
 goto BOOT
 
-:SPINNER
-for /l %%A in (1,1,%~1) do (
-    set /a N=%%A %% 4
-    call set "FRAME=%%SPIN:~!N!,1%%"
-    <nul set /p "=    !FRAME! %~2...!CR!"
-    ping -n 1 -w 80 192.0.2.1 >nul
-)
-echo     [OK] %~2
-exit /b
-
-:HEADER
-cls
-echo.
-echo  ========================================================================================
-echo.
-echo                              ROBLOX CLEANER
-echo.
-echo                              ULTIMATE EDITION
-echo.
-echo                                  v%VERSION%
-echo.
-echo  ========================================================================================
-echo.
-exit /b
-
 :BOOT
-call :HEADER
-
-echo                     RRRRR   OOOOO   BBBBB   L
-echo                     R   RR OO   OO  BB  BB  L
-echo                     RRRRR  OO   OO  BBBBB   L
-echo                     R  RR  OO   OO  BB  BB  L
-echo                     R   RR  OOOOO   BBBBB   LLLLL
+cls
+color 0D
 echo.
+call :LOGO
 echo.
-echo                         INITIALIZING SYSTEM
-echo.
-
-call :SPINNER 8 "Loading interface"
-call :SPINNER 8 "Loading cleanup modules"
-call :SPINNER 8 "Checking environment"
-
+call :TYPE "SYSTEM INITIALIZATION"
+call :PROGRESS "Loading modules"
+call :PROGRESS "Initializing scanner"
+call :PROGRESS "Preparing cleanup engine"
+call :TYPE "SYSTEM READY"
+timeout /t 1 /nobreak >nul
 goto MENU
 
+
+:LOGO
+cls
+echo.
+echo  ██████╗  ██████╗ ██████╗ ██╗      ██████╗ ██╗  ██╗
+echo  ██╔══██╗██╔═══██╗██╔══██╗██║     ██╔═══██╗╚██╗██╔╝
+echo  ██████╔╝██║   ██║██████╔╝██║     ██║   ██║ ╚███╔╝
+echo  ██╔══██╗██║   ██║██╔══██╗██║     ██║   ██║ ██╔██╗
+echo  ██║  ██║╚██████╔╝██████╔╝███████╗╚██████╔╝██╔╝ ██╗
+echo  ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚══════╝ ╚═════╝ ╚═╝  ╚═╝
+echo.
+echo  ██████╗██╗     ███████╗ █████╗ ███╗   ██╗███████╗██████╗
+echo  ██╔════╝██║     ██╔════╝██╔══██╗████╗  ██║██╔════╝██╔══██╗
+echo  ██║     ██║     █████╗  ███████║██╔██╗ ██║█████╗  ██████╔╝
+echo  ██║     ██║     ██╔══╝  ██╔══██║██║╚██╗██║██╔══╝  ██╔══██╗
+echo  ╚██████╗███████╗███████╗██║  ██║██║ ╚████║███████╗██║  ██║
+echo   ╚═════╝╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝
+echo.
+echo                  ULTIMATE v1.2
+echo.
+echo  ============================================================
+echo.
+exit /b
+
+
+:TYPE
+echo.
+for %%W in (%~1) do (
+    <nul set /p "=%%W "
+    ping -n 1 -w 15 192.0.2.1 >nul
+)
+echo.
+exit /b
+
+:PROGRESS
+set "MSG=%~1"
+for /l %%P in (0,10,100) do (
+    set /a F=%%P/10
+    set "BAR="
+    for /l %%B in (1,1,!F!) do set "BAR=!BAR!#"
+    set /a E=10-F
+    for /l %%B in (1,1,!E!) do set "BAR=!BAR!-"
+    set /a S=%%P/10 %% 4
+    if !S! equ 0 set "SP=|"
+    if !S! equ 1 set "SP=/"
+    if !S! equ 2 set "SP=-"
+    if !S! equ 3 set "SP=\"
+    <nul set /p "=  !SP! !MSG! [!BAR!] %%P%% !CR!"
+    ping -n 1 -w 35 192.0.2.1 >nul
+)
+echo.
+exit /b
+
 :MENU
-call :HEADER
-
-echo   SELECT A CLEANUP OPERATION
+call :LOGO
+echo  [1] Roblox Cache Scanner
+echo  [2] Roblox Cache Cleanup
+echo  [3] Executor / Third-Party App Scanner
+echo  [4] Full Scan and Cleanup
+echo  [5] Exit
 echo.
-echo   [1] Roblox Cache Cleanup
-echo   [2] Roblox Temporary Files
-echo   [3] Executor / Third-Party App Manager
-echo   [4] Full Cleanup
-echo   [5] Exit
-echo.
-echo  ========================================================================================
-echo.
+echo  ====================================================================================================
+set "CHOICE="
+set /p "CHOICE=  SELECT OPTION: "
 
-choice /c 12345 /n /m "   SELECT OPTION > "
+if "!CHOICE!"=="1" goto SCAN
+if "!CHOICE!"=="2" goto CLEAN
+if "!CHOICE!"=="3" goto APP_SCAN
+if "!CHOICE!"=="4" goto FULL
+if "!CHOICE!"=="5" goto EXIT
+goto MENU
 
-if errorlevel 5 goto GOODBYE
-if errorlevel 4 goto FULL
-if errorlevel 3 goto EXECUTOR
-if errorlevel 2 goto TEMP
-if errorlevel 1 goto CACHE
+:SCAN
+call :LOGO
+echo  ROBLOX CACHE SCANNER
+echo  ====================================================================================================
+echo.
+call :PROGRESS "Scanning cache"
+call :SCAN_FOLDER "%CACHE%"
+call :PROGRESS "Scanning temporary files"
+call :SCAN_FOLDER "%ROBLOXTEMP%"
+echo.
+echo  SCAN COMPLETE
+pause
+goto MENU
+
+:SCAN_FOLDER
+set "TARGET=%~1"
+set /a COUNT=0
+echo.
+echo  TARGET: !TARGET!
+
+if not exist "!TARGET!" (
+    echo  STATUS: NOT FOUND
+    exit /b
+)
+
+for /f "delims=" %%F in ('dir /s /b /a-d "!TARGET!" 2^>nul') do set /a COUNT+=1
+echo  FILES FOUND: !COUNT!
+exit /b
+
+:CLEAN
+call :LOGO
+echo  ROBLOX CACHE CLEANUP
+echo  ====================================================================================================
+echo.
+call :TYPE "This will remove selected Roblox temporary files."
+call :TYPE "Roblox may recreate these files automatically."
+echo.
+call :CONFIRM
+if errorlevel 1 goto CANCEL
+
+echo.
+call :TYPE "FINAL WARNING - CLOSE ROBLOX BEFORE CONTINUING."
+call :FINAL_CONFIRM
+if errorlevel 1 goto CANCEL
+
+call :CLEAN_TARGETS
+goto COMPLETE
+
+:FULL
+call :LOGO
+echo  FULL SCAN AND CLEANUP
+echo  ====================================================================================================
+echo.
+call :TYPE "This will scan registered applications and clean selected Roblox folders."
+call :CONFIRM
+if errorlevel 1 goto CANCEL
+
+echo.
+call :TYPE "FINAL WARNING - CLOSE ROBLOX BEFORE CONTINUING."
+call :FINAL_CONFIRM
+if errorlevel 1 goto CANCEL
+
+call :PROGRESS "Scanning installed applications"
+call :APP_SCAN_SILENT
+call :CLEAN_TARGETS
+goto COMPLETE
 
 :CONFIRM
-call :HEADER
-color 0E
-
-echo   WARNING: %~1
-echo.
-echo   This operation may permanently delete selected files.
-echo.
-echo   [1] YES - Continue
-echo   [2] NO  - Cancel
-echo.
-echo  ========================================================================================
-echo.
-
-choice /c 12 /n /m "   CONFIRM > "
-
-if errorlevel 2 goto MENU
+choice /c 12 /n /m "  [1] CONTINUE   [2] CANCEL: "
+if errorlevel 2 exit /b 1
 exit /b 0
 
-:FINALCONFIRM
-call :HEADER
-color 0C
-
-echo   FINAL WARNING
-echo.
-echo   Please make sure you understand the following:
-echo.
-echo   - Roblox may be closed.
-echo   - Selected files will be permanently deleted.
-echo   - Some downloaded assets may need to be restored.
-echo   - You may need to sign in again.
-echo.
-echo   Your Roblox account will NOT be deleted.
-echo.
-echo   [1] YES - START CLEANUP
-echo   [2] NO  - CANCEL
-echo.
-echo  ========================================================================================
-echo.
-
-choice /c 12 /n /m "   FINAL DECISION > "
-
-if errorlevel 2 goto GOODBYE
+:FINAL_CONFIRM
+choice /c 12 /n /m "  [1] START CLEANUP   [2] CANCEL: "
+if errorlevel 2 exit /b 1
 exit /b 0
 
-:CACHE
-call :CONFIRM "Delete selected Roblox cache folders?"
-call :FINALCONFIRM
-
-call :HEADER
-color 0B
-
-echo   CLEANING ROBLOX CACHE
+:CLEAN_TARGETS
+call :LOGO
+echo  CLEANUP IN PROGRESS
+echo  ====================================================================================================
 echo.
+call :DELETE_FOLDER "%CACHE%"
+call :DELETE_FOLDER "%ROBLOXTEMP%"
+exit /b
 
-if exist "%LOCALAPPDATA%\Roblox\http" (
-    rmdir /s /q "%LOCALAPPDATA%\Roblox\http"
-    echo   [OK] HTTP cache processed.
-) else (
-    echo   [SKIP] HTTP cache not found.
+:DELETE_FOLDER
+set "TARGET=%~1"
+set /a DELETED=0
+set /a SKIPPED=0
+
+echo.
+echo  TARGET: !TARGET!
+
+if not exist "!TARGET!" (
+    echo  [SKIP] Folder not found.
+    exit /b
 )
 
-if exist "%LOCALAPPDATA%\Roblox\logs" (
-    rmdir /s /q "%LOCALAPPDATA%\Roblox\logs"
-    echo   [OK] Logs processed.
-) else (
-    echo   [SKIP] Logs not found.
-)
-
-echo.
-call :SPINNER 8 "Finalizing cache cleanup"
-goto COMPLETE
-
-:TEMP
-call :CONFIRM "Delete the Roblox temporary folder?"
-call :FINALCONFIRM
-
-call :HEADER
-color 0B
-
-echo   CLEANING TEMPORARY FILES
-echo.
-
-if exist "%TEMP%\Roblox" (
-    rmdir /s /q "%TEMP%\Roblox"
-    echo   [OK] Temporary folder processed.
-) else (
-    echo   [SKIP] Temporary folder not found.
-)
-
-echo.
-call :SPINNER 8 "Finalizing temporary cleanup"
-goto COMPLETE
-
-:EXECUTOR
-call :HEADER
-
-echo   EXECUTOR / THIRD-PARTY APP MANAGER
-echo.
-echo   Manage installed applications through Windows.
-echo.
-echo   [1] View installed applications
-echo   [2] Open Windows installed apps
-echo   [3] Return to main menu
-echo.
-echo  ========================================================================================
-echo.
-
-choice /c 123 /n /m "   SELECT OPTION > "
-
-if errorlevel 3 goto MENU
-if errorlevel 2 goto UNINSTALL_SETTINGS
-if errorlevel 1 goto APP_SCAN
-
-:APP_SCAN
-call :HEADER
-
-echo   INSTALLED APPLICATIONS
-echo.
-echo   Scanning registered applications...
-echo.
-
-set "FOUND=0"
-
-for %%R in (
-    "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall"
-    "HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall"
-    "HKLM\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
-) do (
-    for /f "tokens=2,*" %%A in ('reg query %%R /s /v DisplayName 2^>nul') do (
-        echo   %%B
-        set /a FOUND+=1
+for /f "delims=" %%F in ('dir /s /b /a-d "!TARGET!" 2^>nul') do (
+    del /f /q "%%F" >nul 2>&1
+    if not exist "%%F" (
+        set /a DELETED+=1
+    ) else (
+        set /a SKIPPED+=1
     )
 )
 
+for /d %%D in ("!TARGET!\*") do rd /s /q "%%~fD" >nul 2>&1
+
+echo  REMOVED: !DELETED!
+echo  SKIPPED: !SKIPPED!
+exit /b
+
+:APP_SCAN
+call :LOGO
+echo  EXECUTOR / THIRD-PARTY APP SCANNER
+echo  ====================================================================================================
 echo.
-echo   Applications found: !FOUND!
+call :PROGRESS "Checking installed applications"
+call :APP_SCAN_SILENT
 echo.
-echo   Portable applications may not appear here.
+echo  ====================================================================================================
+echo  SCAN COMPLETE
 echo.
-pause
-goto EXECUTOR
-
-:UNINSTALL_SETTINGS
-start "" ms-settings:appsfeatures
-goto EXECUTOR
-
-:FULL
-call :CONFIRM "Run Roblox cache and temporary cleanup?"
-call :FINALCONFIRM
-
-call :HEADER
-color 0B
-
-echo   CLOSING ROBLOX
-echo.
-
-taskkill /f /im RobloxPlayerBeta.exe >nul 2>&1
-taskkill /f /im RobloxStudioBeta.exe >nul 2>&1
-
-echo   [OK] Roblox processes handled.
-echo.
-
-echo   CLEANING TEMPORARY FILES
-
-if exist "%TEMP%\Roblox" (
-    rmdir /s /q "%TEMP%\Roblox"
-    echo   [OK] Temporary folder processed.
-) else (
-    echo   [SKIP] Temporary folder not found.
-)
-
-echo.
-echo   CLEANING CACHE
-
-if exist "%LOCALAPPDATA%\Roblox\http" (
-    rmdir /s /q "%LOCALAPPDATA%\Roblox\http"
-    echo   [OK] HTTP cache processed.
-) else (
-    echo   [SKIP] HTTP cache not found.
-)
-
-if exist "%LOCALAPPDATA%\Roblox\logs" (
-    rmdir /s /q "%LOCALAPPDATA%\Roblox\logs"
-    echo   [OK] Logs processed.
-) else (
-    echo   [SKIP] Logs not found.
-)
-
-echo.
-call :SPINNER 8 "Finalizing full cleanup"
-goto COMPLETE
-
-:COMPLETE
-call :HEADER
-color 0A
-
-echo.
-echo                     CLEANUP COMPLETED
-echo.
-echo   [OK] Selected operations processed.
-echo   [OK] Roblox settings preserved.
-echo   [OK] Account credentials not targeted.
-echo.
-echo   Thank you for using Roblox Cleaner!
-echo.
-echo  ========================================================================================
-echo.
-pause
-color 0B
+echo  [1] OPEN WINDOWS INSTALLED APPS
+echo  [2] RETURN TO MENU
+choice /c 12 /n
+if errorlevel 2 goto MENU
+start "" "ms-settings:appsfeatures"
 goto MENU
 
-:GOODBYE
-call :HEADER
+:APP_SCAN_SILENT
+set "FOUND=0"
+call :SCAN_REG "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+call :SCAN_REG "HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+call :SCAN_REG "HKLM\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+if "!FOUND!"=="0" echo  No matching registered applications found.
+exit /b
+
+:SCAN_REG
+for /f "delims=" %%K in ('reg query "%~1" 2^>nul') do call :CHECK_APP "%%K"
+exit /b
+
+:CHECK_APP
+set "APPNAME="
+set "APPLOCATION="
+
+for /f "tokens=2,*" %%A in ('reg query "%~1" /v DisplayName 2^>nul ^| findstr /i "DisplayName"') do set "APPNAME=%%B"
+if not defined APPNAME exit /b
+
+echo(!APPNAME!| findstr /i "xeno solara wave flux electron hydrogen swift synapse scriptware" >nul
+if errorlevel 1 exit /b
+
+set /a FOUND+=1
+
+for /f "tokens=2,*" %%A in ('reg query "%~1" /v InstallLocation 2^>nul ^| findstr /i "InstallLocation"') do set "APPLOCATION=%%B"
+
+if not defined APPLOCATION (
+    for /f "tokens=2,*" %%A in ('reg query "%~1" /v DisplayIcon 2^>nul ^| findstr /i "DisplayIcon"') do set "APPLOCATION=%%B"
+)
+
+echo.
+echo  [MATCH] !APPNAME!
+if defined APPLOCATION echo  LOCATION: !APPLOCATION!
+if not defined APPLOCATION echo  LOCATION: NOT REGISTERED
+exit /b
+
+:CANCEL
+call :LOGO
+echo.
+call :TYPE "Operation cancelled."
+call :TYPE "No cleanup was performed."
+echo.
+pause
+goto MENU
+
+:COMPLETE
+call :LOGO
+echo  CLEANUP REPORT
+echo  ====================================================================================================
+echo.
+call :PROGRESS "Finalizing report"
+echo.
+echo  CLEANUP OPERATIONS FINISHED
+echo  Check the results above for skipped files.
+echo.
+pause
+goto MENU
+
+:EXIT
+cls
 color 0D
-
 echo.
-echo                     THANK YOU FOR CHOOSING US!
+call :TYPE "Closing Roblox Cleaner..."
 echo.
-echo                        Nothing was deleted.
-echo                        Roblox was not closed.
+echo  ====================================================================================================
 echo.
-echo                         Have a nice day :D
+echo          THANK YOU FOR CHOOSING ROBLOX CLEANER
 echo.
-echo  ========================================================================================
+echo                       GOODBYE :D
 echo.
-
-call :SPINNER 8 "Closing application"
+echo  ====================================================================================================
+timeout /t 1 /nobreak >nul
 exit /b
